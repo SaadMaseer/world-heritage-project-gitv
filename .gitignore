@@ -1,0 +1,11 @@
+.env
+*.db
+instance/
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+data/cache/
+certs/*.pem
+FPTestcert5_20240703/

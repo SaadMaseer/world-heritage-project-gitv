@@ -1,0 +1,35 @@
+[
+  {
+    "id": "visby",
+    "name": "Hanseatic Town of Visby",
+    "country": "Sweden",
+    "region": "Gotland",
+    "latitude": 57.6348,
+    "longitude": 18.2948,
+    "image_url": "https://whc.unesco.org/uploads/sites/site_731.jpg",
+    "short_description": "Visby is a well-preserved medieval trading town on the island of Gotland. It was an important Hanseatic centre in the Baltic Sea.",
+    "unesco_url": "https://whc.unesco.org/en/list/731"
+  },
+  {
+    "id": "karlskrona",
+    "name": "Naval Port of Karlskrona",
+    "country": "Sweden",
+    "region": "Blekinge",
+    "latitude": 56.1612,
+    "longitude": 15.5869,
+    "image_url": "https://whc.unesco.org/uploads/sites/site_871.jpg",
+    "short_description": "Karlskrona is an outstanding example of a planned naval city from the late 17th century. It reflects Sweden's naval power and urban planning.",
+    "unesco_url": "https://whc.unesco.org/en/list/871"
+  },
+  {
+    "id": "laponia",
+    "name": "Laponian Area",
+    "country": "Sweden",
+    "region": "Norrbotten",
+    "latitude": 67.3333,
+    "longitude": 17.5833,
+    "image_url": "https://whc.unesco.org/uploads/sites/site_774.jpg",
+    "short_description": "The Laponian Area is a large cultural and natural landscape in northern Sweden. It is connected to Sami culture, reindeer herding, mountains, forests and wetlands.",
+    "unesco_url": "https://whc.unesco.org/en/list/774"
+  }
+]

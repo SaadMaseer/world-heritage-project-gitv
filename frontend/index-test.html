@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dagspressutgivarna AB | World Heritage</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+
+  <!-- interactive world heritage ad teaser/slide down -->
+  <section
+    id="heritageAdTeaser"
+    class="heritage-ad-teaser heritage-ad-hidden"
+    aria-label="World Heritage advertisement"
+  >
+    <button
+      id="heritageAdMinimizeBtn"
+      class="heritage-ad-window-btn"
+      type="button"
+      aria-label="Minimize advertisement"
+    >
+      ×
+    </button>
+
+
+      <!-- heritageAdShine is a decorative element that adds a shining effect to the advertisement, making it more visually appealing and attention-grabbing for users. starts-->
+     
+    <div class="heritage-ad-shine"></div>
+
+    <div class="heritage-ad-content">
+      <p id="heritageAdLabel" class="heritage-ad-label">Nearby discovery</p>
+      <h2 id="heritageAdTitle">
+        A protected World Heritage place is close to you
+      </h2>
+      <p id="heritageAdText"> # name fetched from API
+        Open this short guide to see the place, its story, and why it is worth
+        discovering.
+      </p>
+
+      <button id="heritageAdOpenBtn" class="heritage-ad-open-btn" type="button">
+        Explore the place
+      </button>
+    </div>
+  </section>
+
+  <!-- minimized ad button -->
+  <button
+    id="heritageAdMiniButton"
+    class="heritage-ad-mini-button heritage-ad-hidden"
+    type="button"
+  >
+    UNESCO nearby
+  </button>
+
+  <!-- large world heritage popup modal -->
+  <div
+    id="heritageModalOverlay"
+    class="heritage-modal-overlay heritage-modal-hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="heritageModalTitle"
+  >
+    <article class="heritage-modal-window">
+      <button
+        id="heritageModalCloseBtn"
+        class="heritage-modal-close-btn"
+        type="button"
+        aria-label="Close window"
+      >
+        ×
+      </button>
+
+      <div class="heritage-modal-image-wrap">
+        <img
+          id="heritageModalImage"
+          class="heritage-modal-image"
+          src=""
+          alt="World Heritage site image"
+        />
+      </div>
+
+      <div class="heritage-modal-body">
+        <p id="heritageModalKicker" class="heritage-modal-kicker">
+          UNESCO World Heritage
+        </p>
+
+        <h2 id="heritageModalTitle">World Heritage place</h2>
+
+        <p id="heritageModalIntro" class="heritage-modal-intro">
+          This place is part of the shared cultural and natural heritage of
+          humanity.
+        </p>
+
+        <div class="heritage-meta-grid">
+          <div class="heritage-meta-card">
+            <span id="heritageCountryLabel">Country</span>
+            <strong id="heritageModalCountry">Unknown</strong>
+          </div>
+
+          <div class="heritage-meta-card">
+            <span id="heritageCategoryLabel">Category</span>
+            <strong id="heritageModalCategory">World Heritage</strong>
+          </div>
+
+          <div class="heritage-meta-card">
+            <span id="heritageListedLabel">Listed</span>
+            <strong id="heritageModalListed">Unknown</strong>
+          </div>
+
+          <div class="heritage-meta-card">
+            <span id="heritageCriteriaLabel">Criteria</span>
+            <strong id="heritageModalCriteria">UNESCO criteria</strong>
+          </div>
+        </div>
+
+        <p id="heritageModalVisitorText" class="heritage-modal-visitor-text">
+          Open the full guide to learn what makes this place special and why it
+          is protected.
+        </p>
+
+        <div class="heritage-subscribe-box">
+          <p id="heritageSubscribeHint">
+            Subscribe to receive alerts when you are close to World Heritage
+            places.
+          </p>
+
+          <button
+            id="heritageModalSubscribeBtn"
+            class="heritage-modal-subscribe-btn"
+            type="button"
+          >
+            Get alerts near this place
+          </button>
+        </div>
+
+        <div class="heritage-modal-actions">
+          <a
+            id="heritageModalReadMore"
+            class="heritage-modal-read-more"
+            href="/details"
+          >
+            Read more
+          </a>
+
+          <button
+            id="heritageModalMinimizeBtn"
+            class="heritage-modal-secondary-btn"
+            type="button"
+          >
+            Minimize
+          </button>
+        </div>
+      </div>
+    </article>
+  </div>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="brand-small" data-i18n="publisher">Dagspressutgivarna AB</p>
+        <h1 data-i18n="newspaperTitle">Morning News</h1>
+      </div>
+
+      <div class="language-box">
+        <label for="languageSelect" data-i18n="languageLabel">Language</label>
+        <select id="languageSelect">
+          <option value="en">English</option>
+          <option value="sv">Svenska</option>
+          <option value="de">Deutsch</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="it">Italiano</option>
+          <option value="ar">العربية</option>
+          <option value="uk">Українська</option>
+          <option value="pl">Polski</option>
+        </select>
+      </div>
+    </header>
+
+    <main class="newspaper-layout">
+      <article class="news-article">
+        <p class="article-category" data-i18n="category">Travel & Culture</p>
+
+        <h2 data-i18n="articleHeadline">
+          Hidden history may be closer than you think
+        </h2>
+
+        <p data-i18n="articleParagraphOne">
+          Many readers pass important cultural places without knowing their
+          stories. Some of them are internationally protected because they
+          represent unique parts of human history.
+        </p>
+
+        <p data-i18n="articleParagraphTwo">
+          Our local edition now includes short, location-based cultural
+          information for readers who want to discover meaningful places nearby.
+        </p>
+
+        <p data-i18n="articleParagraphThree">
+          The service uses official World Heritage information, local language
+          support, and optional notifications for subscribers.
+        </p>
+      </article>
+    </main>
+
+    <button id="floatingAd" class="floating-ad hidden" type="button">
+      <span class="floating-ad-label" data-i18n="adLabel">UNESCO nearby</span>
+      <strong data-i18n="adTitle">A world heritage site is close to you</strong>
+      <span data-i18n="adHint">Tap to reveal the story</span>
+    </button>
+
+    <section
+      id="heritageModal"
+      class="modal-backdrop hidden"
+      aria-hidden="true"
+    >
+      <div
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+      >
+        <button
+          id="closeModalBtn"
+          class="modal-close"
+          type="button"
+          aria-label="Close"
+        >
+          ×
+        </button>
+
+        <div class="modal-header">
+          <span class="modal-pill" data-i18n="modalPill">World Heritage</span>
+          <h2 id="modalTitle" data-i18n="modalTitleLoading">
+            Loading nearby site...
+          </h2>
+        </div>
+
+        <img id="siteImage" class="modal-image" src="" alt="" />
+
+        <div class="site-meta">
+          <p id="siteDistance"></p>
+        </div>
+
+        <p id="siteShortDescription" class="site-short-text"></p>
+
+        <div id="readMorePanel" class="read-more-panel hidden">
+          <p id="siteFullDescription"></p>
+          <a
+            id="officialLink"
+            href="#"
+            target="_blank"
+            rel="noopener"
+            data-i18n="officialLink"
+          >
+            Open official UNESCO page
+          </a>
+        </div>
+
+        <button
+          id="readMoreBtn"
+          class="secondary-button"
+          type="button"
+          data-i18n="readMore"
+        >
+          Read More
+        </button>
+
+        <hr />
+
+        <hr />
+
+        <form id="subscribeForm" class="subscribe-form">
+          <h3 data-i18n="subscribeTitle">Get premium heritage alerts</h3>
+
+          <p data-i18n="subscribeText">
+            Enter your email and phone number, then continue securely to
+            payment.
+          </p>
+
+          <label for="emailInput" data-i18n="emailLabel">Email</label>
+          <input
+            id="emailInput"
+            type="email"
+            placeholder="example@email.com"
+            required
+          />
+
+          <label for="phoneInput" data-i18n="phoneLabel">Phone number</label>
+          <input
+            id="phoneInput"
+            type="tel"
+            placeholder="+46701234567"
+            required
+          />
+
+          <button type="submit" data-i18n="subscribeButton">
+            Start premium subscription
+          </button>
+        </form>
+
+        <p id="paymentMessage" class="message"></p>
+      </div>
+    </section>
+
+    <script src="/js/ui-preferences.js"></script>
+    <script src="/js/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Secure payment</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <main class="page-box payment-page">
+        <h1>Secure payment</h1>
+        <p>Authenticate with BankID before entering your card details.</p>
+
+        <section id="bankidSection" class="payment-step">
+            <h2>1. Verify your identity with BankID</h2>
+
+            <label for="personalNumberInput">Personal number</label>
+            <input
+                id="personalNumberInput"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="YYYYMMDDXXXX"
+                maxlength="13"
+                required
+            >
+
+            <button id="startBankidButton" type="button">
+                Continue with BankID
+            </button>
+
+            <a id="openBankidLink" class="button-link hidden" href="#">
+                Open BankID app
+            </a>
+
+            <p id="bankidMessage" class="message" aria-live="polite"></p>
+        </section>
+
+        <form id="stripePaymentForm" class="payment-step hidden">
+            <h2>2. Pay with Stripe</h2>
+            <p>BankID verification completed. Enter your card details to continue.</p>
+
+            <label for="cardElement">Card details</label>
+            <div id="cardElement" class="stripe-card-element"></div>
+            <p id="cardErrors" class="error-text" aria-live="polite"></p>
+
+            <button id="payButton" type="submit">
+                Pay 49 SEK
+            </button>
+        </form>
+
+        <p id="paymentMessage" class="message" aria-live="polite"></p>
+        <a class="payment-back-link" href="/">Cancel and return</a>
+    </main>
+
+    <script src="https://js.stripe.com/v3/"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/payment.js"></script>
+</body>
+</html>

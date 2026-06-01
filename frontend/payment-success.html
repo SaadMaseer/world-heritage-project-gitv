@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Payment successful</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <main class="page-box">
+        <h1>Payment successful</h1>
+
+        <p id="statusText">
+            Verifying payment with Stripe...
+        </p>
+
+        <div id="subscriptionBox" class="hidden">
+            <h2>Your subscription is active</h2>
+            <p id="contactText"></p>
+            <p id="subscriptionIdText"></p>
+            <p id="notificationText"></p>
+
+            <section class="shortcut-box">
+                <h3>Get alerts automatically on your iPhone</h3>
+                <p>
+                    Install our iOS Shortcut to periodically check your location and
+                    notify you when you are near a UNESCO World Heritage site.
+                </p>
+                <p class="shortcut-note">
+                    <strong>Important:</strong> when you install the shortcut it will ask
+                    for your <strong>Subscription ID</strong>. Please write it down and
+                    keep it — you need it to set up and use the shortcut:
+                </p>
+                <p class="shortcut-id">Your Subscription ID: <strong id="shortcutSubscriptionId"></strong></p>
+
+                <a class="button-link"
+                   href="https://www.icloud.com/shortcuts/1a466b4f2bb7462d98d55a6b026a5b7c"
+                   target="_blank" rel="noopener">
+                    Add the iOS Shortcut
+                </a>
+
+                <h4>Run it automatically</h4>
+                <p>iPhone can run the shortcut for you on a schedule:</p>
+                <ol class="shortcut-steps">
+                    <li>Open the <strong>Shortcuts</strong> app and tap the <strong>Automation</strong> tab.</li>
+                    <li>Tap <strong>+</strong> in the top corner, then <strong>Create Personal Automation</strong>.</li>
+                    <li>Choose a trigger:
+                        <ul>
+                            <li><strong>Time of Day</strong> — pick one or more times each day (e.g. morning, noon, evening), or</li>
+                            <li><strong>Arrive</strong> / <strong>Leave</strong> — run it whenever you reach or leave a place, which is ideal for travel.</li>
+                        </ul>
+                    </li>
+                    <li>Tap <strong>Next</strong>, then <strong>Add Action</strong> → <strong>Run Shortcut</strong> and select this shortcut.</li>
+                    <li>Tap <strong>Next</strong>, turn <strong>off</strong> "Ask Before Running" so it runs silently, then tap <strong>Done</strong>.</li>
+                </ol>
+                <p class="shortcut-note">
+                    Allow <strong>Always</strong> location access when asked, so the check can
+                    run in the background. You can also run the shortcut any time by tapping it.
+                </p>
+            </section>
+
+            <a id="detailsLink" class="button-link" href="/details">
+                Continue to heritage page
+            </a>
+        </div>
+
+        <p id="errorText" class="error-text"></p>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/payment-success.js"></script>
+</body>
+</html>

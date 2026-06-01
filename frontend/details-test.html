@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>World Heritage Site</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="details-body">
+    <main class="details-page">
+        <section class="details-header">
+            <div>
+                <p class="brand-small" data-i18n="isolatedLanding">
+                    Dedicated World Heritage page
+                </p>
+                <h1 id="siteTitle">Loading site...</h1>
+            </div>
+
+            <div class="language-box">
+                <label for="languageSelect" data-i18n="languageLabel">Language</label>
+                <select id="languageSelect">
+                    <option value="en">English</option>
+                    <option value="sv">Svenska</option>
+                    <option value="de">Deutsch</option>
+                    <option value="fr">Français</option>
+                    <option value="es">Español</option>
+                    <option value="it">Italiano</option>
+                    <option value="ar">العربية</option>
+                    <option value="uk">Українська</option>
+                    <option value="pl">Polski</option>
+                    <option value="zh">中文</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="details-card">
+            <img id="siteImage" class="details-image hidden" src="" alt="">
+
+            <div class="details-meta">
+                <span id="siteCategory"></span>
+                <span id="siteRegion"></span>
+                <span id="siteYear"></span>
+            </div>
+
+            <p id="siteShortDescription" class="details-lead">
+                Loading UNESCO information...
+            </p>
+
+            <div id="fullTextPanel" class="details-full-text hidden">
+                <div id="siteFullDescription"></div>
+                <a id="officialLink" href="#" target="_blank" rel="noopener" data-i18n="officialLink">
+                    Open official UNESCO page
+                </a>
+            </div>
+
+            <button id="readMoreBtn" class="secondary-button" type="button" data-i18n="readMore">
+                Read More
+            </button>
+        </section>
+
+        <section class="details-card">
+            <h2 data-i18n="muteTitle">Visited this site?</h2>
+            <p data-i18n="muteText">
+                You can mute future alerts for this location if you have already visited it.
+            </p>
+
+            <button id="muteBtn" class="danger-button" type="button" data-i18n="muteButton">
+                Have you visited this site? Click here to mute future alerts for this location.
+            </button>
+
+            <p id="muteMessage" class="message"></p>
+        </section>
+
+        <section class="details-card">
+            <h2 data-i18n="aiTitle">Ask about this World Heritage site</h2>
+            <p data-i18n="aiText">
+                The AI assistant only answers questions about this specific UNESCO site.
+            </p>
+
+            <form id="aiForm" class="ai-form">
+                <label for="questionInput" data-i18n="questionLabel">Your question</label>
+                <textarea
+                    id="questionInput"
+                    rows="4"
+                    placeholder="Why is this place important?"
+                    required
+                ></textarea>
+
+                <button type="submit" data-i18n="askButton">Ask AI</button>
+            </form>
+
+            <div id="aiAnswerBox" class="ai-answer hidden">
+                <p id="aiSource"></p>
+                <p id="aiAnswer"></p>
+            </div>
+        </section>
+
+        <section class="details-card small-note">
+            <p data-i18n="privacyNote">
+                Privacy note: this page uses only the subscription ID and site ID needed to provide the service.
+            </p>
+        </section>
+    </main>
+
+    <script src="/js/details.js"></script>
+</body>
+</html>
