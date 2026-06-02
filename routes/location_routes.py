@@ -12,4 +12,6 @@ def ip_location():
     result = get_location_from_ip(client_ip)
 
     status_code = 200 if result.get("success") else 400
-    return jsonify(result), status_code
+    response = jsonify(result)
+    response.headers["Cache-Control"] = "no-store"
+    return response, status_code

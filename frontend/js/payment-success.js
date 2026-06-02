@@ -5,6 +5,7 @@ const subscriptionIdText = document.getElementById("subscriptionIdText");
 const shortcutSubscriptionId = document.getElementById("shortcutSubscriptionId");
 const notificationText = document.getElementById("notificationText");
 const detailsLink = document.getElementById("detailsLink");
+const accountLink = document.getElementById("accountLink");
 const errorText = document.getElementById("errorText");
 
 function getQueryParam(name) {
@@ -145,6 +146,8 @@ async function verifyPayment() {
             detailsLink.href = `/`;
             errorText.textContent = "Payment worked, but no site was connected to this subscription. Please return to the newspaper page and open the heritage ad again.";
         }
+
+        accountLink.href = `/account?subscription_id=${encodeURIComponent(subscription.id)}`;
 
         subscriptionBox.classList.remove("hidden");
         await triggerInitialNotification(subscription, siteId);

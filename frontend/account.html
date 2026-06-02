@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Manage heritage account</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <main class="account-page">
+        <header class="account-header">
+            <div>
+                <p class="brand-small">World Heritage alerts</p>
+                <h1>Manage your account</h1>
+                <p>Use BankID before viewing or changing your subscriber details.</p>
+            </div>
+            <a class="header-link" href="/">Return to the newspaper</a>
+        </header>
+
+        <section class="details-card account-auth-card">
+            <h2>Sign in with BankID</h2>
+            <p>
+                Your BankID identity must match the identity used when this
+                subscription was created.
+            </p>
+
+            <div class="account-form-grid">
+                <label for="subscriptionIdInput">Subscription ID</label>
+                <input id="subscriptionIdInput" type="number" min="1" inputmode="numeric" required>
+
+                <label for="accountPersonalNumberInput">Personal number</label>
+                <input
+                    id="accountPersonalNumberInput"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    placeholder="YYYYMMDDXXXX"
+                    maxlength="13"
+                    required
+                >
+            </div>
+
+            <div class="account-actions">
+                <button id="accountStartBankidButton" type="button">Continue with BankID</button>
+                <a id="accountOpenBankidLink" class="button-link hidden" href="#">Open BankID app</a>
+                <button id="accountLogoutButton" class="secondary-button hidden" type="button">Log out</button>
+            </div>
+
+            <p id="accountBankidMessage" class="message" aria-live="polite"></p>
+        </section>
+
+        <div id="accountPanel" class="hidden">
+            <section class="account-summary-grid">
+                <article class="account-summary-card">
+                    <span>Subscription</span>
+                    <strong id="accountSubscriptionId"></strong>
+                </article>
+                <article class="account-summary-card">
+                    <span>Status</span>
+                    <strong id="accountStatus"></strong>
+                </article>
+            </section>
+
+            <section class="details-card">
+                <h2>Account details</h2>
+                <form id="accountDetailsForm" class="account-form-grid">
+                    <label for="accountNameInput">Name</label>
+                    <input id="accountNameInput" type="text" maxlength="120" placeholder="Your name">
+
+                    <label for="accountEmailInput">Email</label>
+                    <input id="accountEmailInput" type="email" required>
+
+                    <label for="accountPhoneInput">Phone number</label>
+                    <input id="accountPhoneInput" type="tel" placeholder="+46701234567" required>
+
+                    <button type="submit">Save account details</button>
+                </form>
+                <p id="accountDetailsMessage" class="message" aria-live="polite"></p>
+            </section>
+
+            <section class="details-card">
+                <h2>Places you have visited</h2>
+                <p>Add a heritage site to your visited list. You can mute alerts for it at the same time.</p>
+
+                <form id="visitedSiteForm" class="account-form-grid">
+                    <label for="visitedSiteInput">Heritage site ID</label>
+                    <input id="visitedSiteInput" type="text" placeholder="For example: 558" required>
+
+                    <label class="checkbox-label">
+                        <input id="muteVisitedSiteInput" type="checkbox">
+                        Mute future alerts for this site
+                    </label>
+
+                    <button type="submit">Add visited place</button>
+                </form>
+
+                <ul id="visitedSiteList" class="account-site-list"></ul>
+                <p id="visitedSiteMessage" class="message" aria-live="polite"></p>
+            </section>
+
+            <section class="details-card">
+                <h2>Notification preferences</h2>
+                <p>Mute a site when you no longer want alerts about that location.</p>
+                <ul id="notificationSiteList" class="account-site-list"></ul>
+                <p id="notificationMessage" class="message" aria-live="polite"></p>
+            </section>
+
+            <section class="details-card danger-zone">
+                <h2>Delete account</h2>
+                <p>
+                    Deleting your account removes the local subscriber record and
+                    stops future heritage alerts.
+                </p>
+                <button id="deleteAccountButton" class="danger-button" type="button">
+                    Delete my account
+                </button>
+                <p id="deleteAccountMessage" class="message" aria-live="polite"></p>
+            </section>
+        </div>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/account.js"></script>
+</body>
+</html>

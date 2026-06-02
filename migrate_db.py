@@ -62,6 +62,20 @@ def main():
     add_column_if_missing(
         cursor,
         "subscriptions",
+        "display_name",
+        "display_name VARCHAR(120)"
+    )
+
+    add_column_if_missing(
+        cursor,
+        "subscriptions",
+        "bankid_identity_digest",
+        "bankid_identity_digest VARCHAR(64)"
+    )
+
+    add_column_if_missing(
+        cursor,
+        "subscriptions",
         "stripe_customer_id",
         "stripe_customer_id VARCHAR(255)"
     )
@@ -71,6 +85,20 @@ def main():
         "subscriptions",
         "stripe_payment_intent_id",
         "stripe_payment_intent_id VARCHAR(255)"
+    )
+
+    add_column_if_missing(
+        cursor,
+        "subscriptions",
+        "stripe_payment_idempotency_key",
+        "stripe_payment_idempotency_key VARCHAR(255)"
+    )
+
+    add_column_if_missing(
+        cursor,
+        "subscriptions",
+        "stripe_payment_request_fingerprint",
+        "stripe_payment_request_fingerprint VARCHAR(64)"
     )
 
     create_unique_index_if_missing(
@@ -102,10 +130,17 @@ def main():
     )
     
     add_column_if_missing(
-    cursor,
-    "subscriptions",
-    "selected_site_id",
-    "selected_site_id VARCHAR(150)"
+        cursor,
+        "subscriptions",
+        "selected_site_id",
+        "selected_site_id VARCHAR(150)"
+    )
+
+    add_column_if_missing(
+        cursor,
+        "subscriptions",
+        "visited_site_ids",
+        "visited_site_ids TEXT DEFAULT '' NOT NULL"
     )
 
     connection.commit()

@@ -3,6 +3,7 @@ from flask import Blueprint, jsonify, request, session
 from bankid.bankid_service import (
     clear_bankid_verification,
     consume_bankid_verification,
+    get_verified_personal_number_digest,
     is_bankid_verified,
 )
 from models.database import db, Subscription
@@ -12,6 +13,7 @@ from services.payment_service import (
 )
 from services.subscription_service import (
     activate_subscription_from_payment_intent,
+    bind_subscription_to_bankid,
     create_pending_subscription,
     stripe_session_value,
 )
@@ -114,6 +116,14 @@ def payment_intent():
             "success": False,
             "error": "No payment is prepared. Start from the subscription form."
         }), 400
+
+    bind_result = bind_subscription_to_bankid(
+        subscription,
+        get_verified_personal_number_digest(),
+    )
+
+    if not bind_result["success"]:
+        return jsonify(bind_result), 403
 
     result = create_payment_intent(subscription)
 

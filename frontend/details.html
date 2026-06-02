@@ -18,6 +18,10 @@
             </div>
 
             <div class="header-controls">
+                <a id="accountLink" class="header-link" href="/account">
+                    Manage account
+                </a>
+
                 <button id="themeToggleButton" class="theme-toggle-button" type="button">
                     Dark mode
                 </button>
@@ -56,9 +60,6 @@
 
             <div id="fullTextPanel" class="details-full-text hidden">
                 <div id="siteFullDescription"></div>
-                <a id="officialLink" href="#" target="_blank" rel="noopener" data-i18n="officialLink">
-                    Open official UNESCO page
-                </a>
             </div>
 
             <button id="readMoreBtn" class="secondary-button" type="button" data-i18n="readMore">
@@ -83,6 +84,9 @@
             <h2 data-i18n="aiTitle">Ask about this World Heritage site</h2>
             <p data-i18n="aiText">
                 The AI assistant only answers questions about this specific UNESCO site.
+            </p>
+            <p id="aiPremiumMessage" class="premium-note">
+                The AI assistant is available to active premium subscribers.
             </p>
 
             <form id="aiForm" class="ai-form">

@@ -19,8 +19,8 @@ const siteCriteria = document.getElementById("siteCriteria");
 const siteShortDescription = document.getElementById("siteShortDescription");
 const siteFullDescription = document.getElementById("siteFullDescription");
 const fullTextPanel = document.getElementById("fullTextPanel");
-const officialLink = document.getElementById("officialLink");
 const readMoreBtn = document.getElementById("readMoreBtn");
+const accountLink = document.getElementById("accountLink");
 
 const muteBtn = document.getElementById("muteBtn");
 const muteMessage = document.getElementById("muteMessage");
@@ -30,12 +30,12 @@ const questionInput = document.getElementById("questionInput");
 const aiAnswerBox = document.getElementById("aiAnswerBox");
 const aiSource = document.getElementById("aiSource");
 const aiAnswer = document.getElementById("aiAnswer");
+const aiPremiumMessage = document.getElementById("aiPremiumMessage");
 
 const uiText = {
     en: {
         isolatedLanding: "Dedicated World Heritage page",
         languageLabel: "Language",
-        officialLink: "Open official UNESCO page",
         readMore: "Read More",
         readLess: "Show Less",
         muteTitle: "Visited this site?",
@@ -72,7 +72,6 @@ const uiText = {
     sv: {
         isolatedLanding: "Dedikerad världsarvssida",
         languageLabel: "Språk",
-        officialLink: "Öppna officiell UNESCO-sida",
         readMore: "Läs mer",
         readLess: "Visa mindre",
         muteTitle: "Har du besökt denna plats?",
@@ -118,27 +117,39 @@ async function translateMissingUiText(language) {
         return;
     }
 
-    const translatedPack = {};
+    const storageKey = `heritageUiText:details:v2:${language}`;
 
-    for (const [key, value] of Object.entries(uiText.en)) {
-        try {
-            const data = await window.heritageApi.json("/api/translation/text", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    text: value,
-                    target_language: language,
-                }),
-            });
-            translatedPack[key] = data.translated || value;
-        } catch (error) {
-            translatedPack[key] = value;
+    try {
+        const storedPack = JSON.parse(localStorage.getItem(storageKey) || "null");
+
+        if (storedPack && typeof storedPack === "object") {
+            uiText[language] = storedPack;
+            return;
         }
+    } catch (error) {
+        localStorage.removeItem(storageKey);
     }
 
-    uiText[language] = translatedPack;
+    try {
+        const data = await window.heritageApi.json("/api/translation/payload", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                payload: uiText.en,
+                target_language: language,
+            }),
+        });
+
+        uiText[language] = data.translated || { ...uiText.en };
+
+        if (JSON.stringify(uiText[language]) !== JSON.stringify(uiText.en)) {
+            localStorage.setItem(storageKey, JSON.stringify(uiText[language]));
+        }
+    } catch (error) {
+        uiText[language] = { ...uiText.en };
+    }
 }
 
 function getQueryParam(name) {
@@ -475,13 +486,6 @@ function renderSite() {
         ""
     );
 
-    officialLink.href = currentSite.unesco_url || "#";
-
-    if (currentSite.unesco_url) {
-        officialLink.classList.remove("hidden");
-    } else {
-        officialLink.classList.add("hidden");
-    }
 }
 
 async function muteCurrentSite() {
@@ -545,6 +549,7 @@ async function askAi(event) {
                 site_id: currentSite.id,
                 question,
                 language: currentLanguage,
+                subscription_id: getQueryParam("subscription_id"),
             }),
         });
 
@@ -582,6 +587,23 @@ function createCloseButton() {
     document.body.appendChild(closeButton);
 }
 
+function configureSubscriberControls() {
+    const subscriptionId = getQueryParam("subscription_id");
+
+    if (accountLink && subscriptionId) {
+        accountLink.href = `/account?subscription_id=${encodeURIComponent(subscriptionId)}`;
+    }
+
+    if (!subscriptionId) {
+        aiForm?.classList.add("hidden");
+        aiPremiumMessage?.classList.remove("hidden");
+        return;
+    }
+
+    aiForm?.classList.remove("hidden");
+    aiPremiumMessage?.classList.add("hidden");
+}
+
 async function handleLanguageChange(language) {
     if (!language || language === currentLanguage) {
         return;
@@ -610,6 +632,7 @@ window.addEventListener("heritageLanguageChanged", (event) => {
 async function initDetailsPage() {
     saveCurrentLanguage(currentLanguage);
     createCloseButton();
+    configureSubscriberControls();
     await translateMissingUiText(currentLanguage);
     applyUiLanguage();
     await loadSite();

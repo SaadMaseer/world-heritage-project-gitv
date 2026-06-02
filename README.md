@@ -771,6 +771,42 @@ STRIPE_RELAX_X509_STRICT=True
 
 Restart Flask after changing certificate settings.
 
+### Stripe.js could not be loaded
+
+Stripe requires its browser payment script to load directly from
+`https://js.stripe.com` for PCI compliance. Do not download, proxy, or serve a
+local copy of Stripe.js.
+
+If Norton HTTPS scanning blocks the payment form, open Norton Device Security
+and navigate to `Security > Advanced Security > Web > Safe Web > Exclusions`.
+Add these domains and choose `Don't scan`:
+
+```text
+js.stripe.com
+a.stripecdn.com
+```
+
+Refresh the payment page or click `Retry Stripe payment` after saving the
+exclusions.
+
+### BankID TLS certificate verification fails
+
+The BankID trust store must contain BankID's server CA certificate. Do not make
+the BankID request trust antivirus, proxy, or corporate HTTPS-inspection root
+certificates.
+
+If the error mentions HTTPS/TLS inspection, exclude this official BankID test
+endpoint from HTTPS scanning in the antivirus or proxy:
+
+```text
+appapi2.test.bankid.com
+```
+
+For current Norton products, open Norton Device Security and navigate to
+`Security > Advanced Security > Web > Safe Web > Exclusions`, then add the
+BankID endpoint and choose `Don't scan`. Restart Flask after adding the
+exclusion.
+
 ### Payment redirects to the wrong URL
 
 Set `DOMAIN` to the actual URL where Flask is running:

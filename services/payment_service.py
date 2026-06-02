@@ -1,6 +1,9 @@
 from pathlib import Path
+import hashlib
+import json
 import os
 import ssl
+import uuid
 
 import certifi
 import requests
@@ -151,6 +154,49 @@ def payment_intent_response(intent, subscription):
     }
 
 
+def payment_intent_parameters(subscription):
+    return {
+        "amount": 4900,
+        "currency": "sek",
+        "payment_method_types": ["card"],
+        "receipt_email": subscription.email,
+        "metadata": {
+            "subscription_id": str(subscription.id),
+            "site_id": subscription.selected_site_id or "",
+            "project": "world-heritage-project",
+            "bankid_verified": "true",
+        },
+    }
+
+
+def payment_intent_request_fingerprint(parameters):
+    serialized = json.dumps(
+        parameters,
+        ensure_ascii=True,
+        separators=(",", ":"),
+        sort_keys=True,
+    )
+    return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+
+
+def prepare_payment_intent_idempotency(subscription, parameters):
+    fingerprint = payment_intent_request_fingerprint(parameters)
+
+    if (
+        not subscription.stripe_payment_idempotency_key
+        or subscription.stripe_payment_request_fingerprint != fingerprint
+    ):
+        subscription.stripe_payment_idempotency_key = (
+            f"world-heritage-payment-intent-{uuid.uuid4()}"
+        )
+        subscription.stripe_payment_request_fingerprint = fingerprint
+
+        from models.database import db
+        db.session.commit()
+
+    return subscription.stripe_payment_idempotency_key
+
+
 def create_payment_intent(subscription):
     stripe_config = configure_stripe()
 
@@ -169,19 +215,15 @@ def create_payment_intent(subscription):
         if existing_intent["success"]:
             return payment_intent_response(existing_intent["payment_intent"], subscription)
 
+        return existing_intent
+
+    parameters = payment_intent_parameters(subscription)
+    idempotency_key = prepare_payment_intent_idempotency(subscription, parameters)
+
     try:
         intent = stripe.PaymentIntent.create(
-            amount=4900,
-            currency="sek",
-            payment_method_types=["card"],
-            receipt_email=subscription.email,
-            metadata={
-                "subscription_id": str(subscription.id),
-                "site_id": subscription.selected_site_id or "",
-                "project": "world-heritage-project",
-                "bankid_verified": "true",
-            },
-            idempotency_key=f"world-heritage-subscription-{subscription.id}",
+            **parameters,
+            idempotency_key=idempotency_key,
         )
 
         subscription.stripe_payment_intent_id = stripe_object_value(intent, "id")

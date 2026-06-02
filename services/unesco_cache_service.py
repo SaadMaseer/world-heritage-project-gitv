@@ -10,6 +10,7 @@ from services.translation_service import translate_payload
 
 CACHE_DIR = Path(__file__).resolve().parent.parent / "data" / "cache" / "unesco"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
+TRANSLATION_CACHE_VERSION = 2
 
 REQUEST_HEADERS = {
     "User-Agent": "Mozilla/5.0 WorldHeritageProject/1.0 student project"
@@ -40,11 +41,17 @@ def _is_stale_site_cache(data):
     if not isinstance(data, dict):
         return True
 
-    return (
+    stale_unesco_data = (
         data.get("source") == "unesco_datahub"
         and not data.get("image_url")
         and not data.get("unesco_url")
     )
+    stale_translation = (
+        data.get("cache_language", "en") != "en"
+        and data.get("translation_cache_version") != TRANSLATION_CACHE_VERSION
+    )
+
+    return stale_unesco_data or stale_translation
 
 
 def _write_cache(site_id, language, data):
@@ -184,6 +191,7 @@ def get_cached_or_fetch_site(site_id, language="en", refresh=False):
 
     translated_site = translate_payload(english_cache, language)
     translated_site["cache_language"] = language
+    translated_site["translation_cache_version"] = TRANSLATION_CACHE_VERSION
 
     _write_cache(site_id, language, translated_site)
 

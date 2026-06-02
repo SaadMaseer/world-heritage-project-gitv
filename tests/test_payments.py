@@ -6,7 +6,11 @@ import time
 
 from bankid.bankid_service import BANKID_SESSION_KEY
 from models.database import db, Subscription
-from services.payment_service import configure_stripe, retrieve_payment_intent
+from services.payment_service import (
+    configure_stripe,
+    create_payment_intent,
+    retrieve_payment_intent,
+)
 
 
 class StripeLikeObject:
@@ -49,6 +53,9 @@ def test_payment_page_contains_bankid_and_stripe_steps():
     assert response.status_code == 200
     assert 'id="personalNumberInput"' in html
     assert 'id="stripePaymentForm"' in html
+    assert 'id="retryStripeButton"' in html
+    assert 'id="stripeJsScript"' in html
+    assert 'src="https://js.stripe.com/v3/"' in html
     assert 'src="/js/payment.js"' in html
 
 
@@ -61,6 +68,17 @@ def test_payment_card_field_is_mounted_after_form_is_revealed():
     assert payment_script.index(reveal_form) < payment_script.index(mount_card)
     assert 'cardElement.on("ready"' in payment_script
     assert "cardElement.focus()" in payment_script
+
+
+def test_payment_script_retries_stripe_js_before_creating_intent():
+    payment_script = Path("frontend/js/payment.js").read_text(encoding="utf-8")
+
+    load_stripe = "await loadStripeJs()"
+    create_intent = 'window.heritageApi.json("/api/payments/payment-intent"'
+
+    assert payment_script.index(load_stripe) < payment_script.index(create_intent)
+    assert "https://js.stripe.com/v3/" in payment_script
+    assert "a.stripecdn.com" in payment_script
 
 
 def test_checkout_requires_valid_contact_type():
@@ -152,6 +170,54 @@ def test_retrieve_payment_intent_returns_plain_dict(monkeypatch):
     }
 
 
+def test_payment_intent_rotates_idempotency_key_when_parameters_change(monkeypatch):
+    app = create_app(testing=True)
+    app.config["STRIPE_PUBLISHABLE_KEY"] = "pk_test_dummy"
+    create_calls = []
+
+    monkeypatch.setattr(
+        "services.payment_service.configure_stripe",
+        lambda: {"success": True},
+    )
+
+    def fail_after_stripe_receives_request(**parameters):
+        create_calls.append(parameters)
+        raise stripe.error.APIConnectionError("simulated interrupted response")
+
+    monkeypatch.setattr(stripe.PaymentIntent, "create", fail_after_stripe_receives_request)
+
+    with app.app_context():
+        subscription = Subscription(
+            email="first@example.com",
+            phone="+46701234567",
+            active=False,
+            selected_site_id="558",
+        )
+        db.session.add(subscription)
+        db.session.commit()
+
+        first_result = create_payment_intent(subscription)
+        first_key = subscription.stripe_payment_idempotency_key
+        retry_result = create_payment_intent(subscription)
+        retry_key = subscription.stripe_payment_idempotency_key
+
+        subscription.email = "changed@example.com"
+        db.session.commit()
+        changed_result = create_payment_intent(subscription)
+        changed_key = subscription.stripe_payment_idempotency_key
+
+    assert first_result["success"] is False
+    assert retry_result["success"] is False
+    assert changed_result["success"] is False
+    assert first_key.startswith("world-heritage-payment-intent-")
+    assert first_key != "world-heritage-subscription-60"
+    assert retry_key == first_key
+    assert changed_key != first_key
+    assert create_calls[0]["idempotency_key"] == first_key
+    assert create_calls[1]["idempotency_key"] == first_key
+    assert create_calls[2]["idempotency_key"] == changed_key
+
+
 def test_verify_payment_intent_accepts_stripe_object_without_get(monkeypatch):
     app = create_app(testing=True)
 
@@ -231,6 +297,7 @@ def test_payment_intent_consumes_completed_bankid(monkeypatch):
     with client.session_transaction() as flask_session:
         flask_session[BANKID_SESSION_KEY] = {
             "order_ref": "order-test-123",
+            "personal_number_digest": "identity-digest-test",
             "verified": True,
             "verified_at": time.time(),
         }
@@ -252,6 +319,10 @@ def test_payment_intent_consumes_completed_bankid(monkeypatch):
     assert response.status_code == 200
     assert data["payment_intent_id"] == "pi_test_123"
     assert data["subscription_id"] == subscription_id
+
+    with app.app_context():
+        subscription = db.session.get(Subscription, subscription_id)
+        assert subscription.bankid_identity_digest == "identity-digest-test"
 
     with client.session_transaction() as flask_session:
         assert BANKID_SESSION_KEY not in flask_session

@@ -4,6 +4,7 @@ import hmac
 from pathlib import Path
 import re
 import time
+from urllib.parse import urlparse
 
 import requests
 from flask import current_app, session
@@ -87,9 +88,15 @@ def bankid_request(endpoint, payload):
         )
     except requests.exceptions.SSLError as error:
         current_app.logger.exception("BankID TLS setup failed")
+        hostname = urlparse(base_url).hostname or base_url
         raise BankIdError(
-            "BankID TLS setup failed. Check the RP certificate, private key, "
-            "test CA certificate, and BANKID_API_BASE_URL."
+            "BankID TLS certificate verification failed. HTTPS/TLS inspection "
+            "software, such as antivirus web scanning, may be replacing the "
+            f"BankID server certificate. Exclude {hostname} from HTTPS scanning "
+            "and try again. Do not add the inspection software's root "
+            "certificate to the BankID trust store. If inspection is already "
+            "disabled, check the RP certificate, private key, test CA "
+            "certificate, and BANKID_API_BASE_URL."
         ) from error
     except requests.RequestException as error:
         current_app.logger.exception("BankID connection failed")
@@ -207,6 +214,14 @@ def is_bankid_verified():
         return False
 
     return True
+
+
+def get_verified_personal_number_digest():
+    if not is_bankid_verified():
+        return None
+
+    verification = session.get(BANKID_SESSION_KEY, {})
+    return verification.get("personal_number_digest")
 
 
 def consume_bankid_verification():

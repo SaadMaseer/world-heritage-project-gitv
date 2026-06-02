@@ -3,6 +3,7 @@ const personalNumberInput = document.getElementById("personalNumberInput");
 const startBankidButton = document.getElementById("startBankidButton");
 const openBankidLink = document.getElementById("openBankidLink");
 const bankidMessage = document.getElementById("bankidMessage");
+const retryStripeButton = document.getElementById("retryStripeButton");
 
 const stripePaymentForm = document.getElementById("stripePaymentForm");
 const cardErrors = document.getElementById("cardErrors");
@@ -11,12 +12,15 @@ const paymentMessage = document.getElementById("paymentMessage");
 
 const POLL_INTERVAL_MS = 2000;
 const MAX_POLL_ATTEMPTS = 90;
+const STRIPE_JS_URL = "https://js.stripe.com/v3/";
+const STRIPE_JS_TIMEOUT_MS = 10000;
 
 let stripe = null;
 let cardElement = null;
 let clientSecret = "";
 let pollAttempts = 0;
 let pollingStopped = false;
+let stripeJsLoadPromise = null;
 
 const bankidHints = {
     outstandingTransaction: "Open BankID and approve the authentication.",
@@ -48,6 +52,60 @@ function setBankidReadyForRetry(message) {
 
 function bankidMessageFor(data) {
     return bankidHints[data.hintCode] || "Waiting for BankID authentication...";
+}
+
+function stripeJsLoadErrorMessage() {
+    return (
+        "Stripe.js could not be loaded securely from js.stripe.com. " +
+        "Allow js.stripe.com and a.stripecdn.com in Norton HTTPS scanning, " +
+        "then click Retry Stripe payment."
+    );
+}
+
+async function loadStripeJs() {
+    if (window.Stripe) {
+        return true;
+    }
+
+    if (stripeJsLoadPromise) {
+        return stripeJsLoadPromise;
+    }
+
+    stripeJsLoadPromise = new Promise((resolve, reject) => {
+        document.getElementById("stripeJsScript")?.remove();
+
+        const script = document.createElement("script");
+        const timeoutId = window.setTimeout(() => {
+            script.remove();
+            reject(new Error(stripeJsLoadErrorMessage()));
+        }, STRIPE_JS_TIMEOUT_MS);
+
+        script.id = "stripeJsScript";
+        script.src = STRIPE_JS_URL;
+        script.async = true;
+        script.addEventListener("load", () => {
+            window.clearTimeout(timeoutId);
+
+            if (window.Stripe) {
+                resolve(true);
+                return;
+            }
+
+            reject(new Error(stripeJsLoadErrorMessage()));
+        });
+        script.addEventListener("error", () => {
+            window.clearTimeout(timeoutId);
+            script.remove();
+            reject(new Error(stripeJsLoadErrorMessage()));
+        });
+        document.head.appendChild(script);
+    });
+
+    try {
+        return await stripeJsLoadPromise;
+    } finally {
+        stripeJsLoadPromise = null;
+    }
 }
 
 async function loadPaymentContext() {
@@ -157,20 +215,20 @@ async function pollBankid(orderRef) {
 }
 
 async function createStripePayment() {
-    paymentMessage.textContent = "Preparing Stripe payment...";
+    paymentMessage.textContent = "Loading Stripe secure payment form...";
+    retryStripeButton.classList.add("hidden");
 
     try {
+        await loadStripeJs();
+        paymentMessage.textContent = "Preparing Stripe payment...";
+
         const data = await window.heritageApi.json("/api/payments/payment-intent", {
             method: "POST",
         });
 
         if (!data.success) {
             paymentMessage.textContent = data.error || "Could not start Stripe payment.";
-            return;
-        }
-
-        if (!window.Stripe) {
-            paymentMessage.textContent = "Stripe.js could not be loaded.";
+            retryStripeButton.classList.remove("hidden");
             return;
         }
 
@@ -193,6 +251,7 @@ async function createStripePayment() {
         paymentMessage.textContent = "";
     } catch (error) {
         paymentMessage.textContent = error.message || "Could not start Stripe payment.";
+        retryStripeButton.classList.remove("hidden");
     }
 }
 
@@ -231,5 +290,6 @@ async function confirmStripePayment(event) {
 }
 
 startBankidButton?.addEventListener("click", startBankid);
+retryStripeButton?.addEventListener("click", createStripePayment);
 stripePaymentForm?.addEventListener("submit", confirmStripePayment);
 loadPaymentContext();

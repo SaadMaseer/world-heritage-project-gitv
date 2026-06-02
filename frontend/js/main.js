@@ -138,27 +138,39 @@ async function translateMissingUiText(language) {
         return;
     }
 
-    const translatedPack = {};
+    const storageKey = `heritageUiText:homepage:v2:${language}`;
 
-    for (const [key, value] of Object.entries(uiText.en)) {
-        try {
-            const data = await window.heritageApi.json("/api/translation/text", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    text: value,
-                    target_language: language,
-                }),
-            });
-            translatedPack[key] = data.translated || value;
-        } catch (error) {
-            translatedPack[key] = value;
+    try {
+        const storedPack = JSON.parse(localStorage.getItem(storageKey) || "null");
+
+        if (storedPack && typeof storedPack === "object") {
+            uiText[language] = storedPack;
+            return;
         }
+    } catch (error) {
+        localStorage.removeItem(storageKey);
     }
 
-    uiText[language] = translatedPack;
+    try {
+        const data = await window.heritageApi.json("/api/translation/payload", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                payload: uiText.en,
+                target_language: language,
+            }),
+        });
+
+        uiText[language] = data.translated || { ...uiText.en };
+
+        if (JSON.stringify(uiText[language]) !== JSON.stringify(uiText.en)) {
+            localStorage.setItem(storageKey, JSON.stringify(uiText[language]));
+        }
+    } catch (error) {
+        uiText[language] = { ...uiText.en };
+    }
 }
 
 function saveCurrentLanguage(language) {
@@ -354,7 +366,12 @@ function getBrowserLocation() {
 
 async function getIpLocation() {
     try {
-        const data = await window.heritageApi.json("/api/location/ip");
+        const data = await window.heritageApi.json(
+            `/api/location/ip?fresh=${Date.now()}`,
+            {
+                cache: "no-store"
+            }
+        );
 
         if (!data.success && !(data.latitude || data.lat)) {
             return null;
@@ -372,25 +389,23 @@ async function getIpLocation() {
 }
 
 async function resolveUserLocation() {
-    const browserLocation = await getBrowserLocation();
-
-    if (browserLocation) {
-        return browserLocation;
-    }
-
     const ipLocation = await getIpLocation();
 
     if (ipLocation) {
         return ipLocation;
     }
 
+    const browserLocation = await getBrowserLocation();
+
+    if (browserLocation) {
+        return browserLocation;
+    }
+
     return fallbackPublisherLocation;
 }
 
 async function fetchNearestSite() {
-    if (!userLocation) {
-        userLocation = await resolveUserLocation();
-    }
+    userLocation = await resolveUserLocation();
 
     const nearbyData = await window.heritageApi.json(
         `/api/sites/nearby?lat=${userLocation.latitude}&lon=${userLocation.longitude}&lang=${encodeURIComponent(currentLanguage)}`

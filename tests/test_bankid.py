@@ -1,5 +1,6 @@
 from bankid.bankid_service import BANKID_SESSION_KEY
 from app import create_app
+import requests
 
 
 def test_bankid_auth_and_collect_store_short_lived_verification(monkeypatch):
@@ -83,6 +84,27 @@ def test_bankid_auth_reports_empty_certificate_file(tmp_path):
     assert response.status_code == 502
     assert data["success"] is False
     assert "empty" in data["error"]
+
+
+def test_bankid_auth_reports_tls_inspection_hint(monkeypatch):
+    app = create_app(testing=True)
+
+    def fail_tls(*args, **kwargs):
+        raise requests.exceptions.SSLError("unable to verify the first certificate")
+
+    monkeypatch.setattr("bankid.bankid_service.requests.post", fail_tls)
+    client = app.test_client()
+
+    response = client.post("/bankid/auth", json={
+        "personalNumber": "199001011234",
+    })
+    data = response.get_json()
+
+    assert response.status_code == 502
+    assert data["success"] is False
+    assert "HTTPS/TLS inspection" in data["error"]
+    assert "appapi2.test.bankid.com" in data["error"]
+    assert "Do not add" in data["error"]
 
 
 def test_bankid_collect_rejects_another_personal_number(monkeypatch):

@@ -5,6 +5,7 @@
     <title>Secure payment</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="/css/styles.css">
+    <script id="stripeJsScript" src="https://js.stripe.com/v3/"></script>
 </head>
 <body>
     <main class="page-box payment-page">
@@ -34,6 +35,10 @@
             </a>
 
             <p id="bankidMessage" class="message" aria-live="polite"></p>
+
+            <button id="retryStripeButton" class="secondary-button hidden" type="button">
+                Retry Stripe payment
+            </button>
         </section>
 
         <form id="stripePaymentForm" class="payment-step hidden">
@@ -53,7 +58,6 @@
         <a class="payment-back-link" href="/">Cancel and return</a>
     </main>
 
-    <script src="https://js.stripe.com/v3/"></script>
     <script src="/js/api.js"></script>
     <script src="/js/payment.js"></script>
 </body>

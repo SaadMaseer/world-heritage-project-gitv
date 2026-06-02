@@ -24,6 +24,11 @@ def payment():
     return send_from_directory("frontend", "payment.html")
 
 
+@frontend_bp.get("/account")
+def account():
+    return send_from_directory("frontend", "account.html")
+
+
 @frontend_bp.get("/payment-cancelled")
 def payment_cancelled():
     return """
